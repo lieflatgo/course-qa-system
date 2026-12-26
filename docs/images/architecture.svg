@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+  <rect width="1200" height="640" fill="#f7f7f5"/>
+  <text x="48" y="58" font-size="13" letter-spacing="3" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">ARCHITECTURE</text>
+  <text x="48" y="98" font-size="30" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">系统架构</text>
+  <line x1="48" y1="118" x2="1152" y2="118" stroke="#161616" stroke-width="2"/>
+
+  <!-- 浏览器 -->
+  <rect x="48" y="210" width="200" height="220" fill="#ffffff" stroke="#161616"/>
+  <text x="72" y="252" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">01 · BROWSER</text>
+  <text x="72" y="286" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">浏览器</text>
+  <text x="72" y="322" font-size="14" fill="#454545">React + TypeScript</text>
+  <text x="72" y="348" font-size="14" fill="#454545">四栏编辑排版工作区</text>
+  <text x="72" y="374" font-size="14" fill="#454545">课程 / 预览 / 问答 / 工具</text>
+  <text x="72" y="406" font-size="12" fill="#767676" font-family="'IBM Plex Mono',Consolas,monospace">127.0.0.1:8765</text>
+
+  <line x1="248" y1="320" x2="316" y2="320" stroke="#161616" stroke-width="1.5"/>
+  <path d="M316 320 l-10 -5 v10 z" fill="#161616"/>
+  <text x="258" y="304" font-size="12" fill="#767676">HTTP</text>
+
+  <!-- Docker 容器 -->
+  <rect x="324" y="150" width="520" height="420" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+  <text x="352" y="190" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">02 · DOCKER CONTAINER</text>
+  <text x="352" y="222" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">课知服务（单容器）</text>
+
+  <rect x="352" y="246" width="464" height="64" fill="#f7f7f5" stroke="#b9b9b2"/>
+  <text x="372" y="274" font-size="16" font-weight="700" fill="#161616">FastAPI 应用 · server/app.py</text>
+  <text x="372" y="298" font-size="13" fill="#454545">托管前端静态文件 · 课程/资料/对话 API · 本机访问校验</text>
+
+  <rect x="352" y="326" width="146" height="96" fill="#ffffff" stroke="#b9b9b2"/>
+  <text x="368" y="356" font-size="15" font-weight="700" fill="#161616">文档解析</text>
+  <text x="368" y="382" font-size="12.5" fill="#454545">documents.py</text>
+  <text x="368" y="404" font-size="12.5" fill="#454545">PDF / Office / 文本</text>
+
+  <rect x="511" y="326" width="146" height="96" fill="#ffffff" stroke="#b9b9b2"/>
+  <text x="527" y="356" font-size="15" font-weight="700" fill="#161616">混合检索</text>
+  <text x="527" y="382" font-size="12.5" fill="#454545">retrieve.py · rag.py</text>
+  <text x="527" y="404" font-size="12.5" fill="#454545">BM25 + 向量重排</text>
+
+  <rect x="670" y="326" width="146" height="96" fill="#ffffff" stroke="#b9b9b2"/>
+  <text x="686" y="356" font-size="15" font-weight="700" fill="#161616">模型接入</text>
+  <text x="686" y="382" font-size="12.5" fill="#454545">models.py</text>
+  <text x="686" y="404" font-size="12.5" fill="#454545">连接测试与验证</text>
+
+  <rect x="352" y="438" width="225" height="104" fill="#f7f7f5" stroke="#b9b9b2"/>
+  <text x="372" y="468" font-size="15" font-weight="700" fill="#161616">LibreOffice（镜像内置）</text>
+  <text x="372" y="494" font-size="12.5" fill="#454545">PPT / DOC 转 PDF 后</text>
+  <text x="372" y="516" font-size="12.5" fill="#454545">按页预览与引用定位</text>
+
+  <rect x="591" y="438" width="225" height="104" fill="#161616"/>
+  <text x="611" y="468" font-size="15" font-weight="700" fill="#ffffff">数据卷 /data</text>
+  <text x="611" y="494" font-size="12.5" fill="#d8d8d3">SQLite · 资料原件 · 预览</text>
+  <text x="611" y="516" font-size="12.5" fill="#d8d8d3">向量索引 · 对话记录</text>
+
+  <!-- 外部模型 -->
+  <line x1="844" y1="320" x2="912" y2="320" stroke="#7a1f1f" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M912 320 l-10 -5 v10 z" fill="#7a1f1f"/>
+  <text x="848" y="304" font-size="12" fill="#7a1f1f">HTTPS</text>
+  <rect x="920" y="210" width="232" height="220" fill="#ffffff" stroke="#7a1f1f"/>
+  <text x="944" y="252" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">03 · OPTIONAL</text>
+  <text x="944" y="286" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">外部模型服务</text>
+  <text x="944" y="322" font-size="14" fill="#454545">OpenAI 兼容接口</text>
+  <text x="944" y="348" font-size="14" fill="#454545">对话模型 · 生成回答/导图</text>
+  <text x="944" y="374" font-size="14" fill="#454545">Embedding · 语义检索</text>
+  <text x="944" y="406" font-size="12.5" fill="#767676">不配置也能本地检索问答</text>
+
+  <text x="48" y="612" font-size="13" fill="#767676">一个容器装下前端、后端与 Office 转换；数据只落在命名卷里，端口默认只对本机开放。</text>
+</svg>

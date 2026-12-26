@@ -38,11 +38,11 @@ function diagram(data: Outline) {
   const lines = [
     'flowchart LR',
     '  root("' + safeLabel(data.root) + '")',
-    'classDef main fill:#6342c5,color:#fff,stroke:#6342c5,stroke-width:1px',
-    'classDef branch fill:#e9e3ff,color:#4a308c,stroke:#cabaf8',
-    'classDef leaf fill:#edf5ff,color:#20427d,stroke:#b9d3fa',
+    'classDef main fill:#161616,color:#fff,stroke:#161616,stroke-width:1px',
+    'classDef branch fill:#f3e7e4,color:#7a1f1f,stroke:#d8b4ac',
+    'classDef leaf fill:#ffffff,color:#333330,stroke:#b9b9b2',
     'class root main',
-    'linkStyle default stroke:#ae9ed6,stroke-width:1.4px',
+    'linkStyle default stroke:#b9b9b2,stroke-width:1.2px',
   ]
   data.branches.forEach((b, i) => {
     lines.push('  root --- b' + i + '("' + safeLabel(b.label) + '"):::branch')
@@ -70,7 +70,7 @@ function Mindmap({ data }: { data: Outline }) {
           securityLevel: 'strict',
           suppressErrorRendering: true,
           theme: 'base',
-          fontFamily: 'Microsoft YaHei, sans-serif',
+          fontFamily: 'PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif',
           htmlLabels: false,
           flowchart: {
             htmlLabels: false,

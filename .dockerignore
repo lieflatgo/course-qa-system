@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+.venv
+.runtime
+data
+tests/output
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+*.log
+tmp
+docs/images

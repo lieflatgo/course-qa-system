@@ -1,0 +1,26 @@
+# 课知 · 一键部署
+#   docker compose up -d --build
+# 然后打开 http://127.0.0.1:8765/
+name: course-qa
+
+services:
+  course-qa:
+    build: .
+    image: course-qa:latest
+    container_name: course-qa
+    restart: unless-stopped
+    environment:
+      # 首次启动是否内置“软件工程”示例课程（1=内置，0=空白开始）。
+      # 只在数据卷第一次初始化时生效，之后改这里不会删已有数据。
+      COURSE_DEMO: "${COURSE_DEMO:-1}"
+    ports:
+      # 只发布到宿主机回环地址：默认只有本机能打开，不暴露到局域网。
+      # 如需改端口，把左边的 8765 换成别的数字即可。
+      - "127.0.0.1:${COURSE_PORT:-8765}:8765"
+    volumes:
+      # 课程、资料、对话和向量索引都存在这个命名卷里，
+      # 重建容器、升级镜像都不会丢。彻底清空见 README 的卸载说明。
+      - course-data:/data
+
+volumes:
+  course-data:
