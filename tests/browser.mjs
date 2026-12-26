@@ -21,7 +21,7 @@ const checkPage = async (n) => {
   await page.locator('[data-page="' + n + '"] img').evaluate((el) => el.decode())
 }
 const config = await (await page.request.get(url + 'api/model')).json()
-if (config.enabled) {
+if (config.enabled || config.embedding.enabled) {
   await browser.close()
   throw Error('Run against a local-mode server to avoid remote calls.')
 }
@@ -66,7 +66,23 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByTitle('模型设置').click()
-  await page.getByLabel('API 地址（Base URL）').waitFor()
+  assert.equal(await page.getByLabel('API 地址（Base URL）').count(), 2)
+  assert.equal(await page.locator('.provider select:disabled').count(), 2)
+  assert.equal(await page.locator('.provider .primary:disabled').count(), 2)
+  await page.route('**/api/model/test', route => route.fulfill({json:{
+    models:['chat-model','embedding-model'],ticket:'fixture',base:'https://example.org/v1'
+  }}))
+  for(const i of [0,1]){
+    const form=page.locator('.provider').nth(i)
+    await form.locator('input[type=url]').fill('https://example.org')
+    await form.locator('input[type=password]').fill('fixture')
+    await form.locator('.test').click()
+    await form.locator('select').selectOption(i?'embedding-model':'chat-model')
+    assert.equal(await form.locator('.primary').isEnabled(),true)
+  }
+  await shot('providers')
+  await page.locator('.provider input[type=password]').first().fill('changed')
+  assert.equal(await page.locator('.provider .primary:disabled').count(),1)
   await page.keyboard.press('Escape')
   await page.locator('.brand').click()
   await click('新建课程')
@@ -75,13 +91,11 @@ try {
   await click('创建课程')
   await page.locator('.course-name').getByText(name).waitFor()
   test = page.url().split('#/')[1]
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: '练习.txt',
-      mimeType: 'text/plain',
-      buffer: Buffer.from('班级作业需要测试用例。\f课程测试设计。'),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: '练习.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('班级作业需要测试用例。\f课程测试设计。'),
+  })
   await page.locator('.file-list .list-label').waitFor()
   await draft.fill('测试用例')
   await page.getByTitle('发送问题').click()

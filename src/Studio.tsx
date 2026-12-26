@@ -171,6 +171,9 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
   const [mapping, generate] = useState(false)
   const [mapError, mapFail] = useState('')
   const [local, useLocal] = useState(!model.enabled)
+  const [literal, setLiteral] = useState(false)
+  const semantic = model.embedding.enabled && !literal
+  const [submitted, submitScope] = useState<{ scope: string; model: Model }>()
   const [run, retry] = useState(0)
   const request = useRef(0)
   const scope = selected.join(',')
@@ -189,11 +192,12 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
     results(undefined)
     fail('')
     load(false)
-    if (query && scope) {
+    if (query && scope && (!semantic || (submitted?.scope === scope && submitted.model === model))) {
       load(true)
       api<{ count: number; items: Reference[] }>(endpoint + '/search', {
         query,
         sources: scope.split(','),
+        local: !semantic,
       })
         .then((r) => {
           if (!cancelled) results(r)
@@ -208,7 +212,10 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
     return () => {
       cancelled = true
     }
-  }, [query, scope, endpoint, run])
+  }, [query, scope, endpoint, run, semantic, submitted, model])
+  useEffect(() => {
+    submitScope(undefined)
+  }, [model, scope])
   async function build() {
     if (!scope || mapping) return
     const id = ++request.current
@@ -252,19 +259,36 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
         </button>
       </div>
       <div className="studio-body" hidden={view !== 'search'}>
+        {model.embedding.enabled && (
+          <div className="search-mode">
+            <button
+              className={semantic ? 'active' : ''}
+              onClick={() => {
+                setLiteral(false)
+                submitScope(undefined)
+              }}
+            >
+              语义检索
+            </button>
+            <button className={literal ? 'active' : ''} onClick={() => setLiteral(true)}>
+              原文精确查找
+            </button>
+          </div>
+        )}
         <form
           className="search-field"
           onSubmit={(e) => {
             e.preventDefault()
             search(q.trim())
             save(key, q.trim())
+            submitScope({ scope, model })
             retry(run + 1)
           }}
         >
           <Search />
           <input
             type="search"
-            placeholder="查找资料中的关键词"
+            placeholder={semantic ? '描述你想找的内容' : '查找资料中的关键词'}
             aria-label="检索关键词"
             maxLength={100}
             value={q}
@@ -276,14 +300,14 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
               }
             }}
           />
-          <button type="submit" disabled={!q.trim() || !scope}>
+          <button type="submit" disabled={!q.trim() || !scope || loading}>
             检索
           </button>
         </form>
         {!scope ? (
           <p className="muted">请先勾选课程资料。</p>
         ) : loading ? (
-          <Busy text="正在检索…" />
+          <Busy text={semantic ? '正在检索，首次需建立向量索引…' : '正在检索…'} />
         ) : error ? (
           <p className="error">{error}</p>
         ) : items ? (
@@ -309,6 +333,7 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
                   </p>
                   <span className="loc">
                     {locationText(r.kind, r.number)}
+                    {r.match && ' · ' + r.match}
                     <ArrowUpRight size={14} />
                   </span>
                 </button>
@@ -324,7 +349,7 @@ export function Studio({ course, selected, model, current, locate, minimize }: P
         ) : (
           <div className="empty">
             <Search />
-            <p>输入关键词，定位到资料原页</p>
+            <p>{semantic ? '输入问题，查找语义相关的原页' : '输入关键词，定位到资料原页'}</p>
           </div>
         )}
       </div>

@@ -18,11 +18,182 @@ import {
   ChevronDown,
   KeyRound,
 } from 'lucide-react'
-import { api, openCourse, remember, save as savePref, type Model, type Course, type Notice } from './api'
+import {
+  api,
+  openCourse,
+  remember,
+  save as savePref,
+  type Model,
+  type Endpoint,
+  type Course,
+  type Notice,
+} from './api'
 import { Busy, Dialog, IconButton } from './ui'
 import { Workspace } from './Workspace'
 import './style.css'
 
+type Role = 'chat' | 'embedding'
+function ConnectionForm({
+  kind,
+  config,
+  update,
+}: {
+  kind: Role
+  config: Endpoint
+  update: (m: Model) => void
+}) {
+  const isChat = kind === 'chat'
+  const [base, setBase] = useState(config.base)
+  const [key, setKey] = useState('')
+  const [visible, show] = useState(false)
+  const [models, list] = useState<string[]>([])
+  const [ticket, tested] = useState('')
+  const [model, choose] = useState('')
+  const [busy, wait] = useState('')
+  const [error, fail] = useState('')
+  const [note, message] = useState('')
+  function reset() {
+    tested('')
+    list([])
+    choose('')
+    fail('')
+    message('')
+  }
+  async function submit(action: string) {
+    if (busy) return
+    wait(action)
+    fail('')
+    message('')
+    try {
+      if (action === 'test') {
+        reset()
+        const r = await api<{ models: string[]; ticket: string; base: string }>('model/test', {
+          base,
+          key,
+          kind,
+        })
+        const sorted = [...r.models].sort(
+          (a, b) =>
+            Number(/embed|bge-|e5-/i.test(a) === isChat) - Number(/embed|bge-|e5-/i.test(b) === isChat),
+        )
+        setBase(r.base)
+        list(sorted)
+        tested(r.ticket)
+        if (config.enabled && r.models.includes(config.model)) choose(config.model)
+        message('连接成功，获取到 ' + r.models.length + ' 个模型。')
+      } else {
+        const result =
+          action === 'disable'
+            ? await api<Model>('model?kind=' + kind, undefined, 'DELETE')
+            : await api<Model>('model', { kind, base, key, model, ticket })
+        update(result)
+        setKey('')
+        reset()
+        show(false)
+        message(action === 'disable' ? '已停用' : '验证通过，已启用')
+      }
+    } catch (e) {
+      fail((e as Error).message)
+    } finally {
+      wait('')
+    }
+  }
+  const reuse = config.enabled && config.base === base
+  return (
+    <form
+      className="provider"
+      onSubmit={(e) => {
+        e.preventDefault()
+        submit(ticket && model ? 'save' : 'test')
+      }}
+    >
+      <div className="row between">
+        <h3>{isChat ? '大语言模型' : 'Embedding 向量模型'}</h3>
+        <span className={config.enabled ? 'connected' : ''}>{config.enabled ? '已启用' : '未启用'}</span>
+      </div>
+      <p className="hint">
+        {config.enabled
+          ? config.model
+          : isChat
+            ? '生成课程回答和思维导图'
+            : '用于资料定位和问答的语义检索'}
+      </p>
+      <fieldset disabled={!!busy}>
+        <label>
+          API 地址（Base URL）
+          <input
+            required
+            type="url"
+            value={base}
+            placeholder="https://token.nbu.edu.cn"
+            onChange={(e) => {
+              setBase(e.target.value)
+              reset()
+            }}
+          />
+        </label>
+        <label>
+          API Key
+          <div className="password">
+            <input
+              type={visible ? 'text' : 'password'}
+              required={!reuse}
+              autoComplete="new-password"
+              value={key}
+              placeholder={reuse ? '留空沿用当前密钥' : '粘贴 API Key'}
+              onChange={(e) => {
+                setKey(e.target.value)
+                reset()
+              }}
+            />
+            <IconButton title={visible ? '隐藏密钥' : '显示密钥'} onClick={() => show(!visible)}>
+              {visible ? <EyeOff /> : <Eye />}
+            </IconButton>
+          </div>
+        </label>
+        <button
+          className="button wide test"
+          type="button"
+          disabled={!base.trim() || (!reuse && !key.trim())}
+          onClick={() => submit('test')}
+        >
+          {busy === 'test' ? <Busy text="正在获取模型…" /> : '测试连接并获取模型'}
+        </button>
+        <label>
+          模型名称
+          <select
+            disabled={!ticket}
+            value={model}
+            onChange={(e) => {
+              choose(e.target.value)
+              fail('')
+            }}
+          >
+            <option value="">{ticket ? '请选择对应类型的模型' : '请先测试连接'}</option>
+            {models.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div aria-live="polite" className={error ? 'error' : 'success'}>
+          {error || note}
+        </div>
+        <div className="actions">
+          {config.enabled && (
+            <button type="button" className="text-link" onClick={() => submit('disable')}>
+              停用
+            </button>
+          )}
+          <button className="button primary" disabled={!ticket || !model}>
+            {busy === 'save' ? <Busy text="正在验证…" /> : '验证并启用'}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  )
+}
 function Settings({
   config,
   close,
@@ -30,121 +201,30 @@ function Settings({
 }: {
   config: Model
   close: () => void
-  update: (a: Model) => void
+  update: (m: Model) => void
 }) {
-  const [base, setBase] = useState(config.base)
-  const [model, setModel] = useState(config.model)
-  const [key, setKey] = useState('')
-  const [visible, show] = useState(false)
-  const [loading, setLoading] = useState('')
-  const [msg, message] = useState('')
-  const [ok, setOk] = useState(false)
-  async function submit(action: string) {
-    setLoading(action)
-    message('')
-    setOk(false)
-    try {
-      if (action === 'test') {
-        await api('model/test', { base, model, key })
-        message('连接成功，模型已响应。')
-        setOk(true)
-      } else {
-        update(
-          action === 'disable'
-            ? await api('model', undefined, 'DELETE')
-            : await api('model', { base, model, key }),
-        )
-        close()
-      }
-    } catch (e) {
-      message((e as Error).message)
-    } finally {
-      setLoading('')
-    }
-  }
-  const reuse = config.enabled && config.base === base.trim()
   return (
     <Dialog title="模型设置" close={close}>
-      <p className="muted">
-        支持 OpenAI 官方及兼容 Chat Completions 的服务。未配置时，可使用本地检索、原文摘录和提纲导图。
+      <p className="hint">
+        两栏可独立配置。填写域名将自动补全 /v1。
+        <a href="https://token.nbu.edu.cn/" target="_blank" rel="noreferrer">
+          宁波大学平台 <ArrowUpRight size={13} />
+        </a>
       </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit('save')
-        }}
-        onChange={() => message('')}
-        autoComplete="off"
-      >
-        <label>
-          API 地址（Base URL）
-          <input
-            type="url"
-            required
-            value={base}
-            onChange={(e) => {
-              setBase(e.target.value)
-              setKey('')
-            }}
-            placeholder="https://api.openai.com/v1"
-          />
-        </label>
-        <p className="hint">
-          使用校园服务时，请填写
-          <a href="https://token.nbu.edu.cn/" target="_blank" rel="noreferrer">
-            宁波大学平台 <ArrowUpRight size={13} />
-          </a>
-          提供的 API 地址和模型名。
-        </p>
-        <label>
-          模型名称
-          <input
-            required
-            value={model}
-            placeholder="输入服务商提供的模型 ID"
-            onChange={(e) => setModel(e.target.value)}
-          />
-        </label>
-        <label>
-          API Key
-          <div className="password">
-            <input
-              required={!reuse}
-              autoComplete="new-password"
-              placeholder={reuse ? '已配置，留空沿用当前密钥' : '粘贴 API Key'}
-              type={visible ? 'text' : 'password'}
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-            />
-            <IconButton title={visible ? '隐藏密钥' : '显示密钥'} onClick={() => show(!visible)}>
-              {visible ? <EyeOff /> : <Eye />}
-            </IconButton>
-          </div>
-        </label>
-        <div className="callout">
-          <KeyRound size={16} />
-          密钥仅保存在本机服务内存。启用后，提问或生成导图将发送相关问题和选中资料的摘录到此地址。测试连接只发送一条简短请求，可能产生费用。
-        </div>
-        {msg && <div className={ok ? 'success' : 'error'}>{msg}</div>}
-        <div className="actions">
-          {config.enabled && (
-            <button
-              className="text-link"
-              type="button"
-              disabled={!!loading}
-              onClick={() => submit('disable')}
-            >
-              切回本地
-            </button>
-          )}
-          <button className="button" type="button" disabled={!!loading} onClick={() => submit('test')}>
-            {loading === 'test' ? <Busy text="测试中" /> : '测试连接'}
-          </button>
-          <button className="button primary" disabled={!!loading}>
-            保存并启用
-          </button>
-        </div>
-      </form>
+      <div className="providers">
+        <ConnectionForm kind="chat" config={config} update={update} />
+        <ConnectionForm kind="embedding" config={config.embedding} update={update} />
+      </div>
+      <div className="callout">
+        <KeyRound size={16} />
+        密钥仅在本机服务内存中使用。验证会发送简短请求，可能产生费用。启用向量模型后，语义检索、提问和按主题生成
+        AI 导图会把查询和勾选资料的分段文本发送至向量服务。对话模型接收问题和相关摘录。
+      </div>
+      <div className="actions">
+        <button className="button" onClick={close}>
+          完成
+        </button>
+      </div>
     </Dialog>
   )
 }
@@ -322,7 +402,7 @@ function App() {
         <div className="row global-controls">
           <button className="mode" onClick={() => dialog('model')}>
             <span className="status-dot" />
-            {model.enabled ? model.model : '本地模式'}
+            {model.enabled ? model.model : model.embedding.enabled ? '语义检索' : '本地模式'}
           </button>
           <button className="button model-button" onClick={() => dialog('model')} title="模型设置">
             <Settings2 size={17} />

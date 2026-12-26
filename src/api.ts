@@ -32,6 +32,7 @@ export interface Reference {
   name: string
   kind: Source['kind']
   focus: string
+  match?: string
   snippet: string
 }
 export interface Turn {
@@ -42,10 +43,13 @@ export interface Turn {
   refs: Reference[]
   mode: string
 }
-export interface Model {
+export interface Endpoint {
   enabled: boolean
   base: string
   model: string
+}
+export interface Model extends Endpoint {
+  embedding: Endpoint
   office: boolean
 }
 export interface Position {

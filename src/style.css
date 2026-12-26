@@ -1700,3 +1700,77 @@ dialog input:focus {
     padding: 18px;
   }
 }
+
+dialog:has(.providers) {
+  width: min(830px, 95vw);
+}
+.providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.provider {
+  border: 1px solid var(--line);
+  padding: 17px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.provider fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.provider .row span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.provider .row .connected {
+  color: #078762;
+}
+.provider select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  background: #fff;
+  border: 1px solid #dce2eb;
+  padding: 10px;
+  border-radius: 9px;
+  font-weight: 400;
+}
+.provider .test {
+  margin-top: 14px;
+  color: var(--blue);
+}
+.provider .test:disabled {
+  color: var(--sub);
+}
+.provider .success,
+.provider .error {
+  min-height: 20px;
+  margin: 9px 0;
+}
+.provider .actions {
+  margin-top: 8px;
+}
+.search-mode {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.search-mode button {
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.search-mode .active {
+  background: var(--soft);
+  color: var(--blue);
+}
+@media (max-width: 690px) {
+  .providers {
+    grid-template-columns: 1fr;
+  }
+}
