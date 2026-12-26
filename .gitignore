@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.runtime/
+.venv/
+.env
+data/
+__pycache__/
+.pytest_cache/
+*.log
+tests/output/
+tmp/
+.ruff_cache/
