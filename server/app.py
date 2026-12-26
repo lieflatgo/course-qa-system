@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -14,11 +15,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import documents, retrieve, models
+from . import documents, retrieve, models, rag
 
 ROOT = documents.ROOT
 DATA = Path(os.environ.get("COURSE_DATA", ROOT / "data")).resolve()
 connection = models.default()
+embedding = models.default()
+tickets = {}
 
 
 def uid():
@@ -157,6 +160,8 @@ def initialize():
             name TEXT,kind TEXT,mode TEXT,total INTEGER,searchable INTEGER);
         CREATE TABLE IF NOT EXISTS pages (source TEXT REFERENCES files ON DELETE CASCADE,number INTEGER,
             text TEXT,width REAL,height REAL,PRIMARY KEY(source,number));
+        CREATE TABLE IF NOT EXISTS vectors (space TEXT,source TEXT REFERENCES files ON DELETE CASCADE,
+            number INTEGER,part INTEGER,vector BLOB,PRIMARY KEY(space,source,number,part));
         CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY,course TEXT REFERENCES courses ON DELETE CASCADE,
             title TEXT,updated REAL);
         CREATE TABLE IF NOT EXISTS turns (id TEXT PRIMARY KEY,chat TEXT REFERENCES chats ON DELETE CASCADE,
@@ -390,7 +395,12 @@ def search(cid: str, scope: Scope):
     if not scope.query:
         raise HTTPException(400, "请输入要查找的关键词。")
     with database() as db:
-        return retrieve.search(selected(db, cid, scope), scope.query)
+        pages = selected(db, cid, scope)
+    encoder = embedding
+    if encoder.key and not scope.local:
+        items = rag.hybrid(database, encoder, pages, scope.query, length=100)
+        return {"count": len(items), "items": items, "semantic": True}
+    return retrieve.search(pages, scope.query)
 
 
 @app.post("/api/courses/{cid}/ask")
@@ -406,7 +416,13 @@ def ask(cid: str, scope: Question):
                 scope.chat,
             )
             previous = last[0]["question"] if last else ""
-        refs = retrieve.rank(selected(db, cid, scope), scope.query, previous)
+        pages = selected(db, cid, scope)
+    encoder = embedding
+    refs = (
+        rag.hybrid(database, encoder, pages, scope.query, previous)
+        if encoder.key and not scope.local
+        else retrieve.rank(pages, scope.query, previous)
+    )
     if model.key and refs and not scope.local:
         answer = models.ask(model, scope.query, refs, previous)
         mode = model.model
@@ -460,8 +476,13 @@ def mindmap(cid: str, scope: Scope):
     if not pages:
         raise HTTPException(422, "所选资料没有可提取的文字。")
     if model.key and not scope.local:
+        encoder = embedding
         items = (
-            retrieve.rank(pages, scope.query)
+            (
+                rag.hybrid(database, encoder, pages, scope.query)
+                if encoder.key
+                else retrieve.rank(pages, scope.query)
+            )
             if scope.query
             else [retrieve.ref(p, "", 520) for p in retrieve.sample_pages(pages, 18)]
         )
@@ -476,26 +497,71 @@ def mindmap(cid: str, scope: Scope):
 
 @app.get("/api/model")
 def settings():
-    return connection.public() | {"office": bool(documents.office_bin())}
+    return connection.public() | {
+        "office": bool(documents.office_bin()),
+        "embedding": embedding.public(),
+    }
 
 
 @app.post("/api/model/test")
 def test_model(form: models.Settings):
-    connection.update(form).complete([{"role": "user", "content": "请只回复 OK"}])
-    return {"ok": True}
+    current = connection if form.kind == "chat" else embedding
+    candidate = current.update(form)
+    names = candidate.discover()
+    ticket = uid()
+    now = time.monotonic()
+    for token, record in list(tickets.items()):
+        if record[0] < now:
+            tickets.pop(token, None)
+    tickets[ticket] = (
+        now + 600,
+        form.kind,
+        candidate.base,
+        hashlib.sha256(candidate.key.encode()).digest(),
+        names,
+    )
+    return {"ticket": ticket, "models": names, "base": candidate.base}
 
 
 @app.post("/api/model")
 def save_model(form: models.Settings):
-    global connection
-    connection = connection.update(form)
+    global connection, embedding
+    current = connection if form.kind == "chat" else embedding
+    candidate = current.update(form)
+    test = tickets.get(form.ticket)
+    if (
+        not test
+        or test[0] < time.monotonic()
+        or test[1:4]
+        != (form.kind, candidate.base, hashlib.sha256(candidate.key.encode()).digest())
+        or candidate.model not in test[4]
+    ):
+        raise HTTPException(400, "请先测试当前地址和密钥，并从返回的列表中选择模型。")
+    if form.kind == "chat":
+        candidate.complete([{"role": "user", "content": "请只回复 OK"}])
+    else:
+        candidate.embed(["课程检索", "学习资料"])
+    if not tickets.pop(form.ticket, None):
+        raise HTTPException(409, "设置已更改，请重新测试。")
+    if form.kind == "chat":
+        connection = candidate
+    else:
+        embedding = candidate
     return settings()
 
 
 @app.delete("/api/model")
-def forget():
-    global connection
-    connection = models.Connection("https://api.openai.com/v1", "", "")
+def forget(kind: str = "chat"):
+    global connection, embedding
+    if kind == "embedding":
+        embedding = models.default()
+    elif kind == "chat":
+        connection = models.default()
+    else:
+        raise HTTPException(400, "模型类型无效")
+    for token, record in list(tickets.items()):
+        if record[1] == kind:
+            tickets.pop(token, None)
     return settings()
 
 

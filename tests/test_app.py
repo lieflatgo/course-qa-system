@@ -18,6 +18,8 @@ def client(monkeypatch):
         monkeypatch.setattr(
             app, "connection", models.Connection("https://api.openai.com/v1", "", "")
         )
+        monkeypatch.setattr(app, "embedding", models.default())
+        monkeypatch.setattr(app, "tickets", {})
         monkeypatch.setenv("COURSE_DEMO", "1")
         with TestClient(
             app.app, base_url="http://localhost", headers={"X-Course-App": "1"}
@@ -121,12 +123,23 @@ def test_model_compatibility(client, monkeypatch):
         return Response()
 
     monkeypatch.setattr(models.httpx, "post", fake)
+
+    class Catalog:
+        is_success = True
+
+        def json(self):
+            return {"data": [{"id": "campus-test"}]}
+
+    monkeypatch.setattr(models.httpx, "get", lambda *a, **kw: Catalog())
     form = {
         "base": "https://example.org/v1/chat/completions",
         "model": "campus-test",
         "key": "local-fixture",
     }
-    assert client.post("/api/model/test", json=form).status_code == 200
+    assert client.post("/api/model", json=form).status_code == 400
+    form["ticket"] = client.post("/api/model/test", json=form).json()["ticket"]
+    for change in ({"key": "other"}, {"kind": "embedding"}, {"model": "missing"}):
+        assert client.post("/api/model", json=form | change).status_code == 400
     assert not client.get("/api/model").json()["enabled"]
     assert client.post("/api/model", json=form).status_code == 200
     assert form["key"] not in client.get("/api/model").text
@@ -303,3 +316,52 @@ def test_chat_completions_transport():
         finally:
             server.shutdown()
             thread.join()
+
+
+def test_vector_cache_and_scope(client, monkeypatch):
+    calls = []
+
+    def embed(self, texts):
+        calls.append(texts)
+        return [[1.0, 0.0] if "果树" in t else [0.0, 1.0] for t in texts]
+
+    monkeypatch.setattr(models.Connection, "embed", embed)
+    monkeypatch.setattr(models.Connection, "discover", lambda self: ["embed"])
+    f = {
+        "kind": "embedding",
+        "base": "https://example.org",
+        "model": "embed",
+        "key": "demo",
+    }
+    test = client.post("/api/model/test", json=f).json()
+    assert test["base"] == "https://example.org/v1"
+    f["ticket"] = test["ticket"]
+    config = client.post("/api/model", json=f).json()
+    assert config["embedding"]["enabled"] and not config["enabled"]
+    assert client.post("/api/model", json=f).status_code == 400
+    sid = upload(client, "demo", "a.txt", "果树开花\f费用失控".encode()).json()["id"]
+    data = {"sources": [sid], "query": "预算超支"}
+    url = "/api/courses/demo/search"
+    assert client.post(url, json=data | {"local": True}).json()["count"] == 0
+    hits = client.post(url, json=data).json()
+    assert hits["items"][0]["number"] == 2 and hits["count"] == 1
+    assert calls[-1] == ["果树开花", "费用失控"]
+    n = len(calls)
+    assert (
+        client.post("/api/courses/demo/ask", json=data).json()["refs"][0]["number"] == 2
+    )
+    assert len(calls) == n + 1
+    client.delete("/api/files/" + sid)
+    with app.database() as db:
+        assert not db.execute("SELECT * FROM vectors").fetchall()
+    assert not client.delete("/api/model?kind=embedding").json()["embedding"]["enabled"]
+
+
+def test_embedding_response(monkeypatch):
+    conn = models.Connection("https://example.org/v1", "demo", "test")
+    rows = [{"index": 1, "embedding": [0, 3]}, {"index": 0, "embedding": [2, 0]}]
+    monkeypatch.setattr(models.Connection, "request", lambda *args: {"data": rows})
+    assert conn.embed(["a", "b"]) == [[1, 0], [0, 1]]
+    rows[0]["embedding"] = [0, 0]
+    with pytest.raises(app.HTTPException):
+        conn.embed(["a", "b"])
