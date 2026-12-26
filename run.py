@@ -49,10 +49,13 @@ if __name__ == "__main__":
             subprocess.run([npm, "ci"], check=True)
         subprocess.run([npm, "run", "build"], check=True)
     port = int(os.getenv("COURSE_PORT", "8765"))
+    # 本机直接运行默认只监听回环地址；Docker 镜像里设为 0.0.0.0，
+    # 再由 compose 把端口只发布到宿主机 127.0.0.1。
+    host = os.getenv("COURSE_HOST", "127.0.0.1")
     if "--open" in sys.argv:
         if ready(port):
             webbrowser.open(f"http://127.0.0.1:{port}/")
             sys.exit(0)
         threading.Thread(target=show_when_ready, args=(port,), daemon=True).start()
     print(f"Course Notebook  http://127.0.0.1:{port}", flush=True)
-    uvicorn.run("server.app:app", host="127.0.0.1", port=port, access_log=False)
+    uvicorn.run("server.app:app", host=host, port=port, access_log=False)

@@ -180,8 +180,15 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+# 默认只信任本机 Host。确需用局域网地址或域名访问时，
+# 可用 COURSE_ALLOWED_HOSTS=192.168.1.10,course.local 追加（逗号分隔），
+# 但本应用没有登录鉴权，追加前请先想清楚谁能打开这个页面。
+_extra_hosts = [
+    h.strip() for h in os.getenv("COURSE_ALLOWED_HOSTS", "").split(",") if h.strip()
+]
 app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"]
+    TrustedHostMiddleware,
+    allowed_hosts=["localhost", "127.0.0.1", "[::1]", *_extra_hosts],
 )
 
 

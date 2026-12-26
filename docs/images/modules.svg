@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+  <rect width="1200" height="660" fill="#f7f7f5"/>
+  <text x="48" y="58" font-size="13" letter-spacing="3" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">MODULES</text>
+  <text x="48" y="98" font-size="30" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">功能模块</text>
+  <line x1="48" y1="118" x2="1152" y2="118" stroke="#161616" stroke-width="2"/>
+
+  <!-- 第一行 -->
+  <g>
+    <rect x="48" y="150" width="352" height="210" fill="#ffffff" stroke="#b9b9b2"/>
+    <text x="76" y="192" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">01</text>
+    <text x="76" y="226" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">课程空间</text>
+    <text x="76" y="262" font-size="14" fill="#454545">每门课独立的资料、对话与引用</text>
+    <text x="76" y="290" font-size="14" fill="#454545">新建 / 重命名 / 删除 / 搜索课程</text>
+    <text x="76" y="318" font-size="14" fill="#454545">首次运行附“软件工程”示例课</text>
+  </g>
+  <g>
+    <rect x="424" y="150" width="352" height="210" fill="#ffffff" stroke="#b9b9b2"/>
+    <text x="452" y="192" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">02</text>
+    <text x="452" y="226" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">资料导入与解析</text>
+    <text x="452" y="262" font-size="14" fill="#454545">PDF · PPT/PPTX · DOC/DOCX</text>
+    <text x="452" y="290" font-size="14" fill="#454545">TXT · Markdown，拖拽或点击添加</text>
+    <text x="452" y="318" font-size="14" fill="#454545">逐页抽取文本，勾选限定范围</text>
+  </g>
+  <g>
+    <rect x="800" y="150" width="352" height="210" fill="#ffffff" stroke="#b9b9b2"/>
+    <text x="828" y="192" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">03</text>
+    <text x="828" y="226" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">原文预览与定位</text>
+    <text x="828" y="262" font-size="14" fill="#454545">按原页渲染，页码跳转与缩放</text>
+    <text x="828" y="290" font-size="14" fill="#454545">引用编号一键回到出处页</text>
+    <text x="828" y="318" font-size="14" fill="#454545">关键词在页面上高亮</text>
+  </g>
+
+  <!-- 第二行 -->
+  <g>
+    <rect x="48" y="384" width="352" height="210" fill="#161616"/>
+    <text x="76" y="426" font-size="12" letter-spacing="2" fill="#d8b4ac" font-family="'IBM Plex Mono',Consolas,monospace">04</text>
+    <text x="76" y="460" font-size="21" font-weight="700" fill="#ffffff" font-family="'Songti SC','Noto Serif SC',serif">带引用问答</text>
+    <text x="76" y="496" font-size="14" fill="#d8d8d3">只依据勾选资料回答，标注出处</text>
+    <text x="76" y="524" font-size="14" fill="#d8d8d3">无模型时返回相关原文摘录</text>
+    <text x="76" y="552" font-size="14" fill="#d8d8d3">接入对话模型后生成完整回答</text>
+  </g>
+  <g>
+    <rect x="424" y="384" width="352" height="210" fill="#ffffff" stroke="#b9b9b2"/>
+    <text x="452" y="426" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">05</text>
+    <text x="452" y="460" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">学习工具</text>
+    <text x="452" y="496" font-size="14" fill="#454545">资料定位：语义检索 / 精确查找</text>
+    <text x="452" y="524" font-size="14" fill="#454545">思维导图：按资料或主题生成</text>
+    <text x="452" y="552" font-size="14" fill="#454545">导图可缩放、下载 SVG</text>
+  </g>
+  <g>
+    <rect x="800" y="384" width="352" height="210" fill="#ffffff" stroke="#7a1f1f"/>
+    <text x="828" y="426" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">06</text>
+    <text x="828" y="460" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">模型设置</text>
+    <text x="828" y="496" font-size="14" fill="#454545">对话与 Embedding 分开配置</text>
+    <text x="828" y="524" font-size="14" fill="#454545">先测连接、拉模型列表，再验证启用</text>
+    <text x="828" y="552" font-size="14" fill="#454545">密钥只留在本机服务内存</text>
+  </g>
+
+  <text x="48" y="634" font-size="13" fill="#767676">检索底座：中文双字词 + 英文单词 BM25 本地检索；启用 Embedding 后叠加语义向量与重排。</text>
+</svg>
