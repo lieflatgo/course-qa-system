@@ -4,13 +4,13 @@
 
 不接任何模型也能用：本地检索会找出相关原文摘录。接入 OpenAI 兼容的对话模型后可以生成完整回答，接入 Embedding 模型后检索升级为语义检索。
 
-界面采用编辑排版风格：米白纸面、墨黑文字、深红强调，宋体标题配等宽编号，四栏像书页的四列——课程资料与历史对话、文件预览、课程问答、学习工具。窄屏会自动切换为标签页布局。
+![墨阶工作区](docs/images/markdown-workspace.png)
 
-![墨阶工作区：资料、原文预览、带引用问答与学习工具](docs/images/workspace.png)
+![课程空间](docs/images/markdown-library.png)
 
-![课程空间：目录式课程列表](docs/images/library.png)
+![思维导图](docs/images/markdown-mindmap.png)
 
-![学习工具：按所选资料生成的思维导图](docs/images/mindmap.png)
+
 
 ## 功能一览
 
