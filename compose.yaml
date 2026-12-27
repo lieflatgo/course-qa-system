@@ -1,4 +1,4 @@
-# 课知 · 一键部署
+# 墨阶 · 一键部署
 #   docker compose up -d --build
 # 然后打开 http://127.0.0.1:8765/
 name: course-qa

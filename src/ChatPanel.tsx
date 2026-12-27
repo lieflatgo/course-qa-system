@@ -252,7 +252,7 @@ export function ChatPanel({
               <span className="assistant-logo">
                 <Sparkles />
               </span>
-              课知助手{turn.mode !== '示例' && <span className="mode-label">{turn.mode}</span>}
+              墨阶助手{turn.mode !== '示例' && <span className="mode-label">{turn.mode}</span>}
             </div>
             <Answer turn={turn} locate={locate} />
             <div className="answer-actions">

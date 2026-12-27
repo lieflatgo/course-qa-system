@@ -20,7 +20,7 @@
   <!-- Docker 容器 -->
   <rect x="324" y="150" width="520" height="420" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
   <text x="352" y="190" font-size="12" letter-spacing="2" fill="#7a1f1f" font-family="'IBM Plex Mono',Consolas,monospace">02 · DOCKER CONTAINER</text>
-  <text x="352" y="222" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">课知服务（单容器）</text>
+  <text x="352" y="222" font-size="21" font-weight="700" fill="#161616" font-family="'Songti SC','Noto Serif SC',serif">墨阶服务（单容器）</text>
 
   <rect x="352" y="246" width="464" height="64" fill="#f7f7f5" stroke="#b9b9b2"/>
   <text x="372" y="274" font-size="16" font-weight="700" fill="#161616">FastAPI 应用 · server/app.py</text>

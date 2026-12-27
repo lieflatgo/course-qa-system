@@ -329,7 +329,7 @@ function App() {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    document.title = (current?.name || '课程空间') + ' · 课知'
+    document.title = (current?.name || '课程空间') + ' · 墨阶'
     if (current) savePref('last-course', current.id)
   }, [current])
   function edit(c?: Course) {
@@ -379,10 +379,10 @@ function App() {
           <button
             className="brand"
             onClick={() => openCourse('')}
-            title="课知 · 面向课程的知识问答和检索"
+            title="墨阶 · 面向课程的知识问答和检索"
           >
             <img src="/logo.svg" alt="" />
-            课知
+            墨阶
           </button>
           <span className="vline" />
           <button className="crumb" onClick={() => openCourse('')}>
@@ -499,7 +499,7 @@ function App() {
         </Dialog>
       )}
       {modal === 'help' && (
-        <Dialog title="课知使用帮助" close={close}>
+        <Dialog title="墨阶使用帮助" close={close}>
           <div className="help">
             <h3>课程资料</h3>
             <p>
